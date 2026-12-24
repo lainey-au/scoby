@@ -1,0 +1,6 @@
+
+
+pub main(args: string[]) = stack {
+
+
+}

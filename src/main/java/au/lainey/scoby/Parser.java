@@ -5,6 +5,7 @@ import org.objectweb.asm.Opcodes;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 
 public class Parser {
 
@@ -12,21 +13,22 @@ public class Parser {
         var iter = tokens.iter();
 
         var imports = new ArrayList<Path>();
-        var assigns = new ArrayList<Assign>();
+        var assigns = new HashMap<String, Assign>();
 
         while (iter.hasNext()) {
             var importRes = parseImport(iter, resolver);
             if (importRes.isOk()) imports.add(importRes.get());
 
             var result = parse(iter);
-            if (result.isOk()) assigns.add(result.get());
+            if (result.isOk()) {
+                var assign = result.get();
+                assigns.put(assign.name(), assign);
+            }
 
             iter.next();
         }
 
-        return new ScobyFile(
-                Collections.unmodifiableList(imports),
-                Collections.unmodifiableList(assigns));
+        return new ScobyFile(Collections.unmodifiableList(imports), ResultMap.resultMap(assigns));
     }
 
     public static Result<Assign> parse(Tokenizer.TokenIterator iter) {

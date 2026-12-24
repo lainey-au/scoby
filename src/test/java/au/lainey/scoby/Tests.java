@@ -32,4 +32,20 @@ public class Tests {
             System.out.println();
         }
     }
+
+    @Test
+    public void invokeTest() throws IOException {
+        var resolver = new Resolver() {
+            @Override
+            public Path resolve(String domain, String path) {
+                return null;
+            }
+        };
+        try (var reader = Resource.open("main.scoby")) {
+            var scoby = Parser.parse(Tokenizer.tokenize(reader), resolver);
+
+            var args = new String[1];
+            scoby.invoke("main", args);
+        }
+    }
 }
