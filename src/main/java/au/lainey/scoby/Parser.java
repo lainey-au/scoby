@@ -8,19 +8,25 @@ import java.util.Collections;
 
 public class Parser {
 
-    public static ScobyFile parse(Tokenizer tokens) {
+    public static ScobyFile parse(Tokenizer tokens, Resolver resolver) {
         var iter = tokens.iter();
 
+        var imports = new ArrayList<Path>();
         var assigns = new ArrayList<Assign>();
 
         while (iter.hasNext()) {
+            var importRes = parseImport(iter, resolver);
+            if (importRes.isOk()) imports.add(importRes.get());
+
             var result = parse(iter);
             if (result.isOk()) assigns.add(result.get());
 
             iter.next();
         }
 
-        return new ScobyFile(Collections.unmodifiableList(assigns));
+        return new ScobyFile(
+                Collections.unmodifiableList(imports),
+                Collections.unmodifiableList(assigns));
     }
 
     public static Result<Assign> parse(Tokenizer.TokenIterator iter) {
@@ -135,15 +141,34 @@ public class Parser {
         return Result.empty();
     }
 
-    public static void test(String token, String expected) {
-        if (!token.equals(expected)) throw new UnsupportedOperationException();
-    }
-
     public static void parseExpss(Tokenizer.TokenIterator iter) {
         var lval = iter.get();
         var rval = parseRVal(iter);
         if (rval.isOk()) {
 
         }
+    }
+
+    public static Result<Path> parseImport(Tokenizer.TokenIterator iter, Resolver resolver) {
+        if (iter.get().equals("import")) {
+            iter.next();
+
+            var domain = iter.get();
+            iter.next();
+
+            test(iter.get(), ":");
+            iter.next();
+
+            var path = iter.get();
+            iter.next();
+
+            return Result.ok(resolver.resolve(domain, path));
+        }
+
+        return Result.empty();
+    }
+
+    public static void test(String token, String expected) {
+        if (!token.equals(expected)) throw new UnsupportedOperationException();
     }
 }

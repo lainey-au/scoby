@@ -1,3 +1,4 @@
+import example:test
 
 pub x = 100 + 1
 pub y = 0 << 0
@@ -15,5 +16,5 @@ pub radius(
 
     pub xb = x - xa
     pub yb = y - ya
-    pub zb = z - za
+    pub zb = z - za3
 }
