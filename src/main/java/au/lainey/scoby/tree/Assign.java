@@ -1,4 +1,6 @@
 package au.lainey.scoby.tree;
 
-public record Assign(int access, String name) {
+import au.lainey.scoby.Result;
+
+public record Assign(int access, String name, Result<Tree> expss) implements Tree {
 }

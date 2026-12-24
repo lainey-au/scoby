@@ -2,6 +2,8 @@ package au.lainey.scoby;
 
 import au.lainey.scoby.tree.Assign;
 import au.lainey.scoby.tree.ScobyFile;
+import au.lainey.scoby.tree.Scope;
+import au.lainey.scoby.tree.Tree;
 import org.objectweb.asm.Opcodes;
 
 import java.util.ArrayList;
@@ -40,7 +42,7 @@ public class Parser {
 
             iter.next();
             parseParams(iter);
-            
+
             if (iter.get().equals(":")) {
                 iter.next();
                 var desc = iter.get();
@@ -48,9 +50,12 @@ public class Parser {
                 iter.next();
             }
 
-            if (!iter.get().equals("=")) return Result.empty();
+            if (!iter.get().equals("=")) throw new UnsupportedOperationException();
+            iter.next();
 
-            return Result.ok(new Assign(access, name));
+            var expss = parseExpss(iter);
+
+            return Result.ok(new Assign(access, name, expss));
         }
 
         return Result.empty();
@@ -64,5 +69,32 @@ public class Parser {
             }
             iter.next();
         }
+    }
+
+    public static Result<Tree> parseExpss(Tokenizer.TokenIterator iter) {
+        if (iter.get().equals("stack")) {
+            iter.next();
+
+            if (!iter.get().equals("{")) throw new UnsupportedOperationException();
+            iter.next();
+
+            var scope = parseScope(Tokenizer.TokenIterator.wrap(iter, self -> self.hasNext() && !self.get().equals("}")));
+            return Result.ok(scope);
+        }
+
+        return Result.empty();
+    }
+
+    public static Scope parseScope(Tokenizer.TokenIterator iter) {
+        var list = new ArrayList<Tree>();
+
+        while (iter.hasNext()) {
+            var result = parse(iter);
+            if (result.isOk()) list.add(result.get());
+
+            iter.next();
+        }
+
+        return new Scope(Collections.unmodifiableList(list));
     }
 }

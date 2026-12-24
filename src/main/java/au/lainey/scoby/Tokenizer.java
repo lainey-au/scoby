@@ -15,7 +15,24 @@ public class Tokenizer {
     }
 
     public TokenIterator iter() {
-        return new TokenIterator();
+        return new TokenIterator() {
+            private int i;
+
+            @Override
+            public boolean hasNext() {
+                return i < tokens.size();
+            }
+
+            @Override
+            public void next() {
+                i++;
+            }
+
+            @Override
+            public String get() {
+                return tokens.get(i);
+            }
+        };
     }
 
     public static Tokenizer tokenize(BufferedReader reader) throws IOException {
@@ -38,20 +55,31 @@ public class Tokenizer {
         return new Tokenizer(Collections.unmodifiableList(tokens));
     }
 
-    public final class TokenIterator {
-        private int i;
+    public interface TokenIterator {
 
-        public boolean hasNext() {
-            return i < tokens.size();
+        boolean hasNext();
+
+        void next();
+
+        String get();
+
+        public static TokenIterator wrap(TokenIterator iter, ToBooleanFunction<TokenIterator> function) {
+            return new TokenIterator() {
+                @Override
+                public boolean hasNext() {
+                    return function.get(iter);
+                }
+
+                @Override
+                public void next() {
+                    iter.next();
+                }
+
+                @Override
+                public String get() {
+                    return iter.get();
+                }
+            };
         }
-
-        public String get() {
-            return tokens.get(i);
-        }
-
-        public void next() {
-            i++;
-        }
-
     }
 }

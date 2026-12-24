@@ -1,6 +1,13 @@
-
 pub x = 0
 pub y = 0
 pub z = 0
 
-pub add(x: int, y: int): int = x + y
+pub add(x: int, y: int): int = stack {
+    pub xx = 0
+    pub yx = 0
+    pub zx = 0
+
+    pub nested() = stack {
+
+    }
+}
