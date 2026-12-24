@@ -18,7 +18,7 @@ public class Parser {
             var result = parse(iter);
             if (result.isOk()) assigns.add(result.get());
 
-            iter.skip();
+            iter.next();
         }
 
         return new ScobyFile(Collections.unmodifiableList(assigns));
@@ -35,13 +35,34 @@ public class Parser {
         }
 
         if (access > 0) {
-            iter.skip();
+            iter.next();
             var name = iter.get();
 
-            return Result.ok(new Assign(access, name));
+            iter.next();
+            parseParams(iter);
+            
+            if (iter.get().equals(":")) {
+                iter.next();
+                var desc = iter.get();
 
+                iter.next();
+            }
+
+            if (!iter.get().equals("=")) return Result.empty();
+
+            return Result.ok(new Assign(access, name));
         }
 
         return Result.empty();
+    }
+
+    public static void parseParams(Tokenizer.TokenIterator iter) {
+        if (iter.get().equals("(")) {
+
+            while (iter.hasNext() && !iter.get().equals(")")) {
+                iter.next();
+            }
+            iter.next();
+        }
     }
 }

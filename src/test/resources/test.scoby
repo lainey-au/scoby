@@ -2,3 +2,5 @@
 pub x = 0
 pub y = 0
 pub z = 0
+
+pub add(x: int, y: int): int = x + y

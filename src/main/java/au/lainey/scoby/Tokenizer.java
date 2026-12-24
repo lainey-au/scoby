@@ -19,7 +19,7 @@ public class Tokenizer {
     }
 
     public static Tokenizer tokenize(BufferedReader reader) throws IOException {
-        var pat = Pattern.compile("[a-zA-Z0-9]+|\\S+");
+        var pat = Pattern.compile("[a-zA-Z0-9]+|\\S");
 
         var tokens = new ArrayList<String>();
 
@@ -49,7 +49,7 @@ public class Tokenizer {
             return tokens.get(i);
         }
 
-        public void skip() {
+        public void next() {
             i++;
         }
 
