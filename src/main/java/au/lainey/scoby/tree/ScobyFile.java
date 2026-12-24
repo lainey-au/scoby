@@ -1,5 +1,6 @@
 package au.lainey.scoby.tree;
 
+import au.lainey.scoby.Result;
 import au.lainey.scoby.ResultMap;
 
 import java.util.List;
@@ -13,8 +14,7 @@ public class ScobyFile {
         this.map = map;
     }
 
-    public void invoke(String name, Object... incoming) {
-        var result = map.get(name);
-        if (result.isOk()) result.get().invoke(incoming);
+    public Result<Assign> get(String name) {
+        return map.get(name);
     }
 }

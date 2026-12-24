@@ -87,68 +87,33 @@ public class Parser {
             return Result.ok(scope);
         }
 
-        parseExpss(iter);
-
         return Result.empty();
     }
 
     public static Scope parseScope(Tokenizer.TokenIterator iter) {
         var list = new ArrayList<Tree>();
 
+        Result<RValue> in_return = Result.empty();
         while (iter.hasNext()) {
             var result = parse(iter);
             if (result.isOk()) list.add(result.get());
 
+            if (iter.get().equals("return")) {
+                iter.next();
+                in_return = parseRValue(iter);
+            }
+
             iter.next();
         }
 
-        return new Scope(Collections.unmodifiableList(list));
+        return new Scope(Collections.unmodifiableList(list), in_return);
     }
 
-    public static Result<RVal> parseRVal(Tokenizer.TokenIterator iter) {
-        var token = iter.peek(1);
+    public static Result<RValue> parseRValue(Tokenizer.TokenIterator iter) {
+        var l = iter.get();
+        iter.next();
 
-        var op = switch (token) {
-            case "+" -> 1 | Operator.PLUS << 8;
-            case "-" -> 1 | Operator.MINUS << 8;
-            case "*" -> 1 | Operator.MUL << 8;
-            case "/" -> 1 | Operator.DIV << 8;
-            case "|" -> 1 | Operator.BIT_OR << 8;
-            case "<" -> {
-                test(iter.peek(2), "<");
-                yield 2 | Operator.BIT_LSHIFT << 8;
-            }
-            case ">" -> {
-                test(iter.peek(2), ">");
-                yield 2 | Operator.BIT_RSHIFT << 8;
-            }
-            case "=" -> {
-                test(iter.peek(2), "=");
-                yield 2 | Operator.EQUAL << 8;
-            }
-            case "!" -> {
-                test(iter.peek(2), "=");
-                yield 2 | Operator.NOT_EQUAL << 8;
-            }
-            default -> -1;
-        };
-
-        if (op > -1) {
-            iter.consume(op & 0xFF);
-            iter.next();
-
-            parseExpss(iter);
-        }
-
-        return Result.empty();
-    }
-
-    public static void parseExpss(Tokenizer.TokenIterator iter) {
-        var lval = iter.get();
-        var rval = parseRVal(iter);
-        if (rval.isOk()) {
-
-        }
+        return Result.ok(new RValue(l));
     }
 
     public static Result<Path> parseImport(Tokenizer.TokenIterator iter, Resolver resolver) {

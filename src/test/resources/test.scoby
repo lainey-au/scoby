@@ -1,8 +1,8 @@
 import example:test
 
-pub x = 100 + 1
-pub y = 0 << 0
-pub z = 0 << 0
+pub x = 1
+pub y = 0
+pub z = 0
 
 pub add(x: int, y: int): int = stack {
     pub xx = 0
@@ -12,11 +12,13 @@ pub add(x: int, y: int): int = stack {
 
 pub radius(
     x: float, y: float, z: float,
-    xa: float, ya: float, za: float) = stack {
+    xa: float, ya: float, za: float): float = stack {
 
-    pub xb = x - xa
-    pub yb = y - ya
-    pub zb = z - za3
+    pub xb = x
+    pub yb = y
+    pub zb = z
+
+    return 0
 }
 
 

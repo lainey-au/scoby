@@ -1,6 +1,7 @@
 package au.lainey.scoby;
 
 import au.lainey.scoby.tree.Path;
+import au.lainey.scoby.tree.Scope;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -45,7 +46,10 @@ public class Tests {
             var scoby = Parser.parse(Tokenizer.tokenize(reader), resolver);
 
             var args = new String[1];
-            scoby.invoke("main", args);
+
+            var m = ((Scope) scoby.get("main").get().expss().get()).in_return().get();
+
+            var exit = Evaluate.evali(m);
         }
     }
 }

@@ -1,6 +1,5 @@
 
+pub main(args: string[]): int = stack {
 
-pub main(args: string[]) = stack {
-
-
+    return 0
 }
