@@ -1,9 +1,6 @@
 package au.lainey.scoby;
 
-import au.lainey.scoby.tree.Assign;
-import au.lainey.scoby.tree.ScobyFile;
-import au.lainey.scoby.tree.Scope;
-import au.lainey.scoby.tree.Tree;
+import au.lainey.scoby.tree.*;
 import org.objectweb.asm.Opcodes;
 
 import java.util.ArrayList;
@@ -50,10 +47,10 @@ public class Parser {
                 iter.next();
             }
 
-            if (!iter.get().equals("=")) throw new UnsupportedOperationException();
+            test(iter.get(), "=");
             iter.next();
 
-            var expss = parseExpss(iter);
+            var expss = parseStackOrExpss(iter);
 
             return Result.ok(new Assign(access, name, expss));
         }
@@ -71,16 +68,18 @@ public class Parser {
         }
     }
 
-    public static Result<Tree> parseExpss(Tokenizer.TokenIterator iter) {
+    public static Result<Tree> parseStackOrExpss(Tokenizer.TokenIterator iter) {
         if (iter.get().equals("stack")) {
             iter.next();
 
-            if (!iter.get().equals("{")) throw new UnsupportedOperationException();
+            test(iter.get(), "{");
             iter.next();
 
             var scope = parseScope(Tokenizer.TokenIterator.wrap(iter, self -> self.hasNext() && !self.get().equals("}")));
             return Result.ok(scope);
         }
+
+        parseExpss(iter);
 
         return Result.empty();
     }
@@ -96,5 +95,55 @@ public class Parser {
         }
 
         return new Scope(Collections.unmodifiableList(list));
+    }
+
+    public static Result<RVal> parseRVal(Tokenizer.TokenIterator iter) {
+        var token = iter.peek(1);
+
+        var op = switch (token) {
+            case "+" -> 1 | Operator.PLUS << 8;
+            case "-" -> 1 | Operator.MINUS << 8;
+            case "*" -> 1 | Operator.MUL << 8;
+            case "/" -> 1 | Operator.DIV << 8;
+            case "|" -> 1 | Operator.BIT_OR << 8;
+            case "<" -> {
+                test(iter.peek(2), "<");
+                yield 2 | Operator.BIT_LSHIFT << 8;
+            }
+            case ">" -> {
+                test(iter.peek(2), ">");
+                yield 2 | Operator.BIT_RSHIFT << 8;
+            }
+            case "=" -> {
+                test(iter.peek(2), "=");
+                yield 2 | Operator.EQUAL << 8;
+            }
+            case "!" -> {
+                test(iter.peek(2), "=");
+                yield 2 | Operator.NOT_EQUAL << 8;
+            }
+            default -> -1;
+        };
+
+        if (op > -1) {
+            iter.consume(op & 0xFF);
+            iter.next();
+
+            parseExpss(iter);
+        }
+
+        return Result.empty();
+    }
+
+    public static void test(String token, String expected) {
+        if (!token.equals(expected)) throw new UnsupportedOperationException();
+    }
+
+    public static void parseExpss(Tokenizer.TokenIterator iter) {
+        var lval = iter.get();
+        var rval = parseRVal(iter);
+        if (rval.isOk()) {
+
+        }
     }
 }

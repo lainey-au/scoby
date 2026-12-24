@@ -29,8 +29,18 @@ public class Tokenizer {
             }
 
             @Override
+            public void consume(int amount) {
+                i += amount;
+            }
+
+            @Override
             public String get() {
                 return tokens.get(i);
+            }
+
+            @Override
+            public String peek(int amount) {
+                return tokens.get(i + amount);
             }
         };
     }
@@ -61,7 +71,11 @@ public class Tokenizer {
 
         void next();
 
+        void consume(int amount);
+
         String get();
+
+        String peek(int amount);
 
         public static TokenIterator wrap(TokenIterator iter, ToBooleanFunction<TokenIterator> function) {
             return new TokenIterator() {
@@ -76,8 +90,18 @@ public class Tokenizer {
                 }
 
                 @Override
+                public void consume(int amount) {
+                    iter.consume(amount);
+                }
+
+                @Override
                 public String get() {
                     return iter.get();
+                }
+
+                @Override
+                public String peek(int amount) {
+                    return iter.peek(amount);
                 }
             };
         }

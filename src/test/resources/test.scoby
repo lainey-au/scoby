@@ -1,13 +1,19 @@
-pub x = 0
-pub y = 0
-pub z = 0
+
+pub x = 100 + 1
+pub y = 0 << 0
+pub z = 0 << 0
 
 pub add(x: int, y: int): int = stack {
     pub xx = 0
     pub yx = 0
     pub zx = 0
+}
 
-    pub nested() = stack {
+pub radius(
+    x: float, y: float, z: float,
+    xa: float, ya: float, za: float) = stack {
 
-    }
+    pub xb = x - xa
+    pub yb = y - ya
+    pub zb = z - za
 }
