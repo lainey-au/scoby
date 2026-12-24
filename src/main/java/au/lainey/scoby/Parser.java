@@ -12,23 +12,23 @@ public class Parser {
     public static ScobyFile parse(Tokenizer tokens, Resolver resolver) {
         var iter = tokens.iter();
 
-        var imports = new ArrayList<Path>();
         var assigns = new HashMap<String, Assign>();
 
         while (iter.hasNext()) {
-            var importRes = parseImport(iter, resolver);
-            if (importRes.isOk()) imports.add(importRes.get());
+            parseImport(iter, resolver);
 
             var result = parse(iter);
             if (result.isOk()) {
                 var assign = result.get();
                 assigns.put(assign.name(), assign);
+
+                continue;
             }
 
             iter.next();
         }
 
-        return new ScobyFile(Collections.unmodifiableList(imports), ResultMap.resultMap(assigns));
+        return new ScobyFile(ResultMap.resultMap(assigns));
     }
 
     public static Result<Assign> parse(Tokenizer.TokenIterator iter) {
@@ -43,9 +43,10 @@ public class Parser {
 
         if (access > 0) {
             iter.next();
-            var name = iter.get();
 
+            var name = iter.get();
             iter.next();
+
             parseParams(iter);
 
             if (iter.get().equals(":")) {
@@ -58,9 +59,7 @@ public class Parser {
             test(iter.get(), "=");
             iter.next();
 
-            var expss = parseStackOrExpss(iter);
-
-            return Result.ok(new Assign(access, name, expss));
+            return Result.ok(new Assign(access, name, parseScopeOrRValue(iter).get()));
         }
 
         return Result.empty();
@@ -76,47 +75,45 @@ public class Parser {
         }
     }
 
-    public static Result<Tree> parseStackOrExpss(Tokenizer.TokenIterator iter) {
+    public static Result<Tree> parseScopeOrRValue(Tokenizer.TokenIterator iter) {
         if (iter.get().equals("stack")) {
             iter.next();
 
             test(iter.get(), "{");
             iter.next();
 
-            var scope = parseScope(Tokenizer.TokenIterator.wrap(iter, self -> self.hasNext() && !self.get().equals("}")));
-            return Result.ok(scope);
+            return Result.ok(parseScope(Tokenizer.TokenIterator.wrap(iter, self -> self.hasNext() && !self.get().equals("}"))));
         }
-
-        return Result.empty();
+        return parseRValue(iter);
     }
 
     public static Scope parseScope(Tokenizer.TokenIterator iter) {
         var list = new ArrayList<Tree>();
 
-        Result<RValue> in_return = Result.empty();
+        Result<Tree> returnResult = Result.empty();
         while (iter.hasNext()) {
             var result = parse(iter);
             if (result.isOk()) list.add(result.get());
 
             if (iter.get().equals("return")) {
                 iter.next();
-                in_return = parseRValue(iter);
+                returnResult = parseRValue(iter);
             }
 
             iter.next();
         }
 
-        return new Scope(Collections.unmodifiableList(list), in_return);
+        return new Scope(Collections.unmodifiableList(list), returnResult);
     }
 
-    public static Result<RValue> parseRValue(Tokenizer.TokenIterator iter) {
+    public static Result<Tree> parseRValue(Tokenizer.TokenIterator iter) {
         var l = iter.get();
         iter.next();
 
         return Result.ok(new RValue(l));
     }
 
-    public static Result<Path> parseImport(Tokenizer.TokenIterator iter, Resolver resolver) {
+    public static void parseImport(Tokenizer.TokenIterator iter, Resolver resolver) {
         if (iter.get().equals("import")) {
             iter.next();
 
@@ -129,10 +126,8 @@ public class Parser {
             var path = iter.get();
             iter.next();
 
-            return Result.ok(resolver.resolve(domain, path));
+            ThrowableRunnable.wrap(() -> resolver.resolve(domain, path));
         }
-
-        return Result.empty();
     }
 
     public static void test(String token, String expected) {

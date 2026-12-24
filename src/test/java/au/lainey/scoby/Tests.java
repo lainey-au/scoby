@@ -1,6 +1,6 @@
 package au.lainey.scoby;
 
-import au.lainey.scoby.tree.Path;
+import au.lainey.scoby.tree.ScobyFile;
 import au.lainey.scoby.tree.Scope;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +22,7 @@ public class Tests {
         var resolver = new Resolver() {
 
             @Override
-            public Path resolve(String domain, String path) {
+            public ScobyFile resolve(String domain, String path) {
                 return null;
             }
         };
@@ -38,7 +38,7 @@ public class Tests {
     public void invokeTest() throws IOException {
         var resolver = new Resolver() {
             @Override
-            public Path resolve(String domain, String path) {
+            public ScobyFile resolve(String domain, String path) {
                 return null;
             }
         };
@@ -47,7 +47,7 @@ public class Tests {
 
             var args = new String[1];
 
-            var m = ((Scope) scoby.get("main").get().expss().get()).in_return().get();
+            var m = ((Scope) scoby.get("main").get().expss()).result().get();
 
             var exit = Evaluate.evali(m);
         }

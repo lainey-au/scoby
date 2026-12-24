@@ -30,6 +30,6 @@ public class Evaluate {
     }
 
     public static String evals(Tree tree) {
-        return "";
+        return ((RValue) tree).rval();
     }
 }
