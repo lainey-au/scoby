@@ -14,4 +14,13 @@ public class Tests {
             System.out.println(tokens);
         }
     }
+
+    @Test
+    public void parserTest() throws IOException {
+        try (var reader = Resource.open("test.scoby")) {
+            var scoby = Parser.parse(Tokenizer.tokenize(reader));
+
+            System.out.println();
+        }
+    }
 }
